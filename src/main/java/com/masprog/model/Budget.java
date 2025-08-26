@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -33,12 +34,18 @@ public class Budget {
     private BigDecimal surplus;  // Excedente (sobras)
 
     @OneToMany(mappedBy = "budget", cascade = CascadeType.ALL)
-    private List<Expense> expenses;
+    private List<Expense> expenses = new ArrayList<>(); // Inicializa como lista vazia
 
     @OneToMany(mappedBy = "budget", cascade = CascadeType.ALL)
-    private List<Income> incomes;
+    private List<Income> incomes = new ArrayList<>(); // Inicializa como lista vazia
 
     @OneToMany(mappedBy = "budget", cascade = CascadeType.ALL)
-    private List<Debt> debts;
+    private List<Debt> debts = new ArrayList<>(); // Inicializa como lista vazia
+
+    @ManyToMany
+    @JoinTable(name = "budget_family_members",
+            joinColumns = @JoinColumn(name = "budget_id"),
+            inverseJoinColumns = @JoinColumn(name = "family_member_id"))
+    private List<FamilyMember> familyMembers;
 
 }
