@@ -1,9 +1,11 @@
 package com.masprog.controller;
 
 import com.masprog.config.AppConstants;
+import com.masprog.controller.docs.CategoryControllerDocs;
 import com.masprog.payload.category.CategoryDTO;
 import com.masprog.payload.category.CategoryResponse;
 import com.masprog.service.category.CategoryService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,7 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/categories")
-public class CategoryController {
+@Tag(name = "Categorias", description = "Endpoint para gerenciar categorias das despesas")
+public class CategoryController implements CategoryControllerDocs {
 
     @Autowired
     private CategoryService categoryService;

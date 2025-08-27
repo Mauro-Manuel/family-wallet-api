@@ -2,6 +2,7 @@ package com.masprog.controller;
 
 
 import com.masprog.config.AppConstants;
+import com.masprog.controller.docs.BudgetControllerDocs;
 import com.masprog.model.Budget;
 import com.masprog.payload.budget.BudgetDTO;
 import com.masprog.payload.budget.BudgetGetAllDTO;
@@ -10,6 +11,7 @@ import com.masprog.payload.category.CategoryDTO;
 import com.masprog.payload.category.CategoryResponse;
 import com.masprog.repository.BudgetRepository;
 import com.masprog.service.budget.BudgetService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +20,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/budgets")
-public class BudgetController {
+@Tag(name = "Orçamentos", description = "Endpoint para gerenciar orçamentos")
+public class BudgetController implements BudgetControllerDocs {
 
     @Autowired
     private BudgetService budgetService;

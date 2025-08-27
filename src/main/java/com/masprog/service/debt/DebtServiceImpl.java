@@ -1,13 +1,23 @@
 package com.masprog.service.debt;
 
+import com.masprog.exceptions.APIException;
 import com.masprog.model.Budget;
+import com.masprog.model.Category;
 import com.masprog.model.Debt;
+import com.masprog.payload.category.CategoryDTO;
+import com.masprog.payload.category.CategoryResponse;
 import com.masprog.payload.debt.DebtDTO;
 import com.masprog.payload.debt.DebtResponseDTO;
+import com.masprog.payload.debt.GetAllDebtDTO;
 import com.masprog.repository.BudgetRepository;
 import com.masprog.repository.DebtRepository;
 import com.masprog.service.budget.BudgetService;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +36,9 @@ public class DebtServiceImpl implements DebtService {
 
     @Autowired
     private BudgetRepository budgetRepository;
+
+    @Autowired
+    private ModelMapper modelMapper;
 
     @Autowired
     private BudgetService budgetService;
@@ -91,6 +104,37 @@ public class DebtServiceImpl implements DebtService {
 
         // Converte para DebtResponseDTO
         return toResponseDTO(savedDebt);
+    }
+
+    @Override
+    public GetAllDebtDTO getAllDebts(Integer pageNumber,
+                                     Integer pageSize,
+                                     String sortBy,
+                                     String sortOrder) {
+        Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
+        Page<Debt> debtPage = debtRepository.findAll(pageDetails);
+
+        List<Debt> debts = debtPage.getContent(); // categoryRepository.findAll();
+        if(debts.isEmpty())
+            throw new APIException("Nenhuma dívida criada até agora..");
+
+        List<DebtResponseDTO> debtResponseDTOS = debts.stream()
+                .map(debt -> modelMapper.map(debt, DebtResponseDTO.class))
+                .collect(Collectors.toList());
+
+        GetAllDebtDTO debtResponse = new GetAllDebtDTO();
+        debtResponse.setContent(debtResponseDTOS);
+        debtResponse.setPageNumber(debtPage.getNumber());
+        debtResponse.setPageSize(debtPage.getSize());
+        debtResponse.setTotalElements(debtPage.getTotalElements());
+        debtResponse.setTotalPages(debtPage.getTotalPages());
+        debtResponse.setLastPage(debtPage.isLast());
+
+        return debtResponse;
     }
 
 

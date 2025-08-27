@@ -1,6 +1,7 @@
 package com.masprog.payload.expense;
 
 
+import com.masprog.model.enums.TypeExpense;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,7 +17,7 @@ public class ExpenseResponseDTO {
     private String description;
     private BigDecimal amount;
     private LocalDate date;
-    private boolean isRecurring;
+    private TypeExpense typeExpense;
     private Long categoryId;
     private Long budgetId;
 }

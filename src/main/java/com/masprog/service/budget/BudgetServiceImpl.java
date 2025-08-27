@@ -6,11 +6,7 @@ import com.masprog.model.*;
 import com.masprog.payload.budget.BudgetDTO;
 import com.masprog.payload.budget.BudgetGetAllDTO;
 import com.masprog.payload.budget.BudgetResponseDTO;
-import com.masprog.payload.category.CategoryDTO;
-import com.masprog.payload.category.CategoryResponse;
-import com.masprog.repository.BudgetRepository;
-import com.masprog.repository.ExpenseRepository;
-import com.masprog.repository.FamilyMemberRepository;
+import com.masprog.repository.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -21,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -37,6 +32,12 @@ public class BudgetServiceImpl implements BudgetService {
 
     @Autowired
     private ExpenseRepository expenseRepository;
+
+    @Autowired
+    private IncomeRepository incomeRepository;
+
+    @Autowired
+    private DebtRepository debtRepository;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -145,6 +146,62 @@ public class BudgetServiceImpl implements BudgetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Budget", "id", id));
         return toResponseDTO(budget);
     }
+
+//    @Transactional
+//    @Override
+//    public void deleteBudget(Long id) {
+//        Budget budget = budgetRepository.findById(id)
+//                .orElseThrow(() -> new ResourceNotFoundException("Budget", "id", id));
+//
+//        // Verifica se há Incomes associados
+//        List<Income> incomes = incomeRepository.findByBudgetId(id);
+//        if (!incomes.isEmpty()) {
+//            throw new APIException("Não é possível deletar o orçamento com ID " + id + " pois possui Incomes associados.");
+//        }
+//
+//        // Verifica se há Expenses associados
+//        List<Expense> expenses = expenseRepository.findByBudgetId(id);
+//        if (!expenses.isEmpty()) {
+//            throw new APIException("Não é possível deletar o orçamento com ID " + id + " pois possui Expenses associados.");
+//        }
+//
+//        // Verifica se há Debts associados
+//        List<Debt> debts = debtRepository.findByBudgetId(id);
+//        if (!debts.isEmpty()) {
+//            throw new APIException("Não é possível deletar o orçamento com ID " + id + " pois possui Debts associados.");
+//        }
+//
+//        // Deleta o Budget se não houver dependências
+//        budgetRepository.delete(budget);
+//    }
+
+//    @Override
+//    public BudgetResponseDTO updateBudget(Long id, BudgetDTO budgetDTO) {
+//
+//        Budget budget = budgetRepository.findById(id)
+//                .orElseThrow(() -> new ResourceNotFoundException("Budget", "id", id));
+//
+//        if (budgetDTO.getMonth() != null) {
+//            Optional<Budget> existingBudget = budgetRepository.findByMonth(budgetDTO.getMonth());
+//            if (existingBudget.isPresent() && !existingBudget.get().getId().equals(id)) {
+//                throw new IllegalArgumentException("Já existe um orçamento para este mês.");
+//            }
+//            budget.setMonth(budgetDTO.getMonth());
+//        }
+//
+//        if (budgetDTO.getFamilyMemberIds() != null && !budgetDTO.getFamilyMemberIds().isEmpty()) {
+//            List<FamilyMember> members = familyMemberRepository.findAllById(budgetDTO.getFamilyMemberIds());
+//            if (members.size() != budgetDTO.getFamilyMemberIds().size()) {
+//                throw new IllegalArgumentException("Alguns FamilyMembers não encontrados.");
+//            }
+//            budget.setFamilyMembers(members);
+//        }
+//
+//        recalculateTotals(budget);
+//        Budget updatedBudget = budgetRepository.save(budget);
+//        return toResponseDTO(updatedBudget);
+//
+//    }
 
 
     @Override

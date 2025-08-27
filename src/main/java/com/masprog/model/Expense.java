@@ -1,5 +1,6 @@
 package com.masprog.model;
 
+import com.masprog.model.enums.TypeExpense;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -33,9 +34,12 @@ public class Expense {
     private LocalDate date;
 
     @Column(nullable = false)
-    private boolean isRecurring;
+    @Enumerated(EnumType.STRING)
+    private TypeExpense typeExpense;
 
     @ManyToOne
     @JoinColumn(name = "budget_id") // cria a coluna foreign key em Expense
     private Budget budget;
+
+
 }
